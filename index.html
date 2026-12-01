@@ -2,195 +2,498 @@
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
-    <title>Salary Sherlock</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1a1a1a">
+    <meta name="theme-color" content="#111827">
+    <title>Salary Sherlock</title>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="app-icon.png">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #f4f6f8;
-            color: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            transition: background 0.3s, color 0.3s;
-        }
-        .container {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 450px;
-            transition: background 0.3s;
-        }
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-        label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-weight: 500;
-        }
-        input[type="number"] {
-            width: 100%;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            font-size: 16px;
-            box-sizing: border-box;
-        }
-        button {
-            background-color: #007bff;
-            color: white;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            margin-top: 20px;
-            font-size: 16px;
-            width: 100%;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        p {
-            font-size: 16px;
-        }
-        .success {
-            color: green;
-            font-weight: bold;
-        }
-        .error {
-            color: red;
-            font-weight: bold;
-        }
-        .hidden {
-            display: none;
-        }
-        .radio-group {
-            margin-top: 10px;
+        :root {
+            color-scheme: light dark;
+            --page: #f2f5fa;
+            --panel: #fff;
+            --text: #15213a;
+            --muted: #4a5870;
+            --border: #ccd7e6;
+            --soft: #f3f6fa;
+            --accent: #1958bb;
+            --on-accent: #fff;
+            --selected: #e7f0ff;
+            --success: #17653a;
+            --error: #aa2632;
         }
         @media (prefers-color-scheme: dark) {
-            body {
-                background: #1a1a1a;
-                color: #f1f1f1;
-            }
-            .container {
-                background: #2a2a2a;
-            }
-            input[type="number"] {
-                background: #444;
-                border: 1px solid #666;
-                color: #fff;
-            }
-            button {
-                background-color: #3399ff;
-            }
-            button:hover {
-                background-color: #1a75d1;
+            :root {
+                --page: #101725;
+                --panel: #1a2333;
+                --text: #eef4ff;
+                --muted: #b6c4da;
+                --border: #43536b;
+                --soft: #222e42;
+                --accent: #9ac2ff;
+                --on-accent: #101d32;
+                --selected: #213d64;
+                --success: #8cdeb0;
+                --error: #ffabb0;
             }
         }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: clamp(12px, 4vw, 40px);
+            background: var(--page);
+            color: var(--text);
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+        main { max-width: 62rem; margin: auto; }
+        h1, h2, p { margin: 0; }
+        h1 { font-size: clamp(1.65rem, 5vw, 2.25rem); margin-bottom: 1rem; }
+        h2 { font-size: 1.15rem; }
+        .layout { display: grid; gap: 1rem; align-items: start; }
+        @media (min-width: 820px) {
+            .layout { grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.63fr); }
+        }
+        .panel {
+            min-width: 0;
+            padding: clamp(12px, 2.5vw, 24px);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+        }
+        .panel + .panel { margin-top: 1rem; }
+        .controls, .month-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .controls { flex-wrap: wrap; margin-bottom: 1rem; }
+        .month-navigation { margin: 1rem 0 0.7rem; }
+        #monthTitle { text-transform: capitalize; text-align: center; }
+        button, input, select {
+            font: inherit;
+            color: var(--text);
+            border: 1px solid var(--border);
+            background: var(--panel);
+            border-radius: 0.55rem;
+        }
+        button, select { min-height: 44px; padding: 0.45rem 0.7rem; }
+        button { cursor: pointer; font-weight: 650; }
+        button:hover { border-color: var(--accent); }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .month-navigation button { min-width: 44px; }
+        .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .primary:hover { opacity: 0.88; }
+        .field { display: block; margin-top: 0.8rem; }
+        .field input { display: block; width: 100%; padding: 0.45rem 0.65rem; margin-top: 0.25rem; }
+        .hint { margin-top: 0.55rem; color: var(--muted); font-size: 0.875rem; }
+        .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .weekdays { text-align: center; color: var(--muted); font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .day {
+            min-height: 75px;
+            padding: 2px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: 0.55rem;
+        }
+        .day.day-off { background: var(--soft); }
+        .day.selected { background: var(--selected); border-color: var(--accent); }
+        .day button {
+            flex: 1;
+            width: 100%;
+            min-height: 36px;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 0;
+        }
+        .day button:hover { border-color: var(--accent); }
+        .day input {
+            width: 100%;
+            min-height: 30px;
+            font-size: 1rem;
+            text-align: center;
+            padding: 0;
+        }
+        input[aria-invalid="true"] { border-color: var(--error); }
+        #calendarHours { margin-top: 0.65rem; font-weight: 650; }
+        .summary { margin-top: 1rem; padding: 0.85rem; background: var(--soft); border-radius: 0.65rem; }
+        #expectedSalary { display: block; font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 750; overflow-wrap: anywhere; }
+        #salaryInWords { color: var(--muted); font-size: 0.9rem; }
+        #verify { width: 100%; margin-top: 0.9rem; }
+        #result:not(:empty) { margin-top: 0.65rem; font-weight: 650; }
+        .success { color: var(--success); }
+        .error { color: var(--error); }
     </style>
 </head>
 <body>
-<div class="container">
-    <h2>Salary Sherlock</h2>
-    <p>Szybko zweryfikuj swoje miesięczne wynagrodzenie.</p>
-    <form id="salaryForm">
-        <label>Typ wprowadzania godzin:</label>
-        <div class="radio-group">
-            <input type="radio" name="inputType" value="total" checked> Godziny łącznie<br>
-            <input type="radio" name="inputType" value="split"> Podział godzin (dni 12h i 24h)
+<main>
+    <h1>Salary Sherlock</h1>
+    <div class="layout">
+        <section class="panel" aria-labelledby="hoursTitle">
+            <div class="controls">
+                <h2 id="hoursTitle">Czas pracy</h2>
+                <select id="inputType" aria-label="Sposób wpisywania godzin">
+                    <option value="calendar">Kalendarz</option>
+                    <option value="total">Godziny łącznie</option>
+                    <option value="split">Zmiany 12 i 24 h</option>
+                </select>
+            </div>
+
+            <div id="calendar">
+                <button class="primary" type="button" id="selectWorkdays">Zaznacz wszystkie dni pracujące</button>
+                <p class="hint" id="calendarHint">Kliknij dzień, by go dodać lub odznaczyć. W zaznaczonym dniu możesz zmienić domyślne 8 godzin.</p>
+                <div class="month-navigation">
+                    <button id="previousMonth" type="button" aria-label="Poprzedni miesiąc">‹</button>
+                    <h2 id="monthTitle" aria-live="polite"></h2>
+                    <button id="nextMonth" type="button" aria-label="Następny miesiąc">›</button>
+                </div>
+                <div class="weekdays" aria-hidden="true">
+                    <span>Pon</span><span>Wt</span><span>Śr</span><span>Czw</span><span>Pt</span><span>Sob</span><span>Ndz</span>
+                </div>
+                <div class="days" id="calendarDays" role="group" aria-labelledby="monthTitle" aria-describedby="calendarHint"></div>
+                <p id="calendarHours" role="status"></p>
+            </div>
+
+            <div id="totalHours" hidden>
+                <label class="field">Suma przepracowanych godzin
+                    <input type="text" inputmode="decimal" id="hoursTotal">
+                </label>
+            </div>
+
+            <div id="splitHours" hidden>
+                <label class="field">Liczba zmian po 12 godzin
+                    <input type="text" inputmode="decimal" id="days12">
+                </label>
+                <label class="field">Liczba zmian po 24 godziny
+                    <input type="text" inputmode="decimal" id="days24">
+                </label>
+            </div>
+        </section>
+
+        <div>
+            <section class="panel" aria-labelledby="payTitle">
+                <h2 id="payTitle">Wynagrodzenie</h2>
+                <label class="field">Stawka godzinowa (zł/h)
+                    <input type="text" inputmode="decimal" id="hourlyRate" value="31,40">
+                </label>
+                <div class="summary" role="status">
+                    <span>Oczekiwana kwota</span>
+                    <strong id="expectedSalary"></strong>
+                    <p id="salaryInWords"></p>
+                </div>
+            </section>
+            <section class="panel" aria-labelledby="transferTitle">
+                <h2 id="transferTitle">Weryfikacja przelewów</h2>
+                <label class="field">Kwota pierwszego przelewu (zł)
+                    <input type="text" inputmode="decimal" id="transfer1">
+                </label>
+                <label class="field">Kwota drugiego przelewu (zł)
+                    <input type="text" inputmode="decimal" id="transfer2">
+                </label>
+                <button id="verify" type="button">Zweryfikuj wynagrodzenie</button>
+                <p id="result" role="status"></p>
+            </section>
         </div>
-
-        <div id="totalHours">
-            <label>Suma przepracowanych godzin:</label>
-            <input type="number" id="hoursTotal" placeholder="Wprowadź sumę godzin">
-        </div>
-
-        <div id="splitHours" class="hidden">
-            <label>Dni pracy (12 godzin):</label>
-            <input type="number" id="days12">
-            <label>Dni pracy (24 godziny):</label>
-            <input type="number" id="days24">
-        </div>
-
-        <button type="button" onclick="calculateSalary()">Oblicz oczekiwane wynagrodzenie</button>
-        <p id="expectedSalary">Oczekiwane wynagrodzenie: - PLN</p>
-
-        <label>Kwota pierwszego przelewu:</label>
-        <input type="number" id="transfer1">
-        <label>Kwota drugiego przelewu:</label>
-        <input type="number" id="transfer2">
-
-        <button type="button" onclick="verifySalary()">Zweryfikuj wynagrodzenie</button>
-        <p id="result"></p>
-    </form>
-</div>
+    </div>
+</main>
 
 <script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('service-worker.js');
+    const byId = id => document.getElementById(id);
+    const storageKey = 'salary-sherlock-work-calendar-v1';
+    const defaultHours = '8';
+    const currencyFormat = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
+    const hoursFormat = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
+    const monthFormat = new Intl.DateTimeFormat('pl-PL', { year: 'numeric', month: 'long' });
+    const dateFormat = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', month: 'long', day: 'numeric' });
+    const now = new Date();
+    let month = new Date(now.getFullYear(), now.getMonth(), 1);
+    let expectedCents = 0;
+    let saved = {};
+
+    try {
+        saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+        // Kalendarz działa także bez dostępu do pamięci przeglądarki.
+    }
+    const months = saved.months ?? {};
+    const hourlyRate = byId('hourlyRate');
+    hourlyRate.value = saved.rate ?? hourlyRate.value;
+
+    function save() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ months, rate: hourlyRate.value }));
+        } catch {
+            // Dane w bieżącym widoku nadal można edytować.
+        }
     }
 
-    const totalHoursDiv = document.getElementById('totalHours');
-    const splitHoursDiv = document.getElementById('splitHours');
-    let expected = 0;
+    function getMonthEntries() {
+        const key = month.getFullYear() + '-' + (month.getMonth() + 1);
+        return months[key] ??= {};
+    }
 
-    document.querySelectorAll('input[name="inputType"]').forEach(input => {
-        input.addEventListener('change', () => {
-            if (input.value === 'total') {
-                totalHoursDiv.classList.remove('hidden');
-                splitHoursDiv.classList.add('hidden');
-            } else {
-                totalHoursDiv.classList.add('hidden');
-                splitHoursDiv.classList.remove('hidden');
-            }
+    function parseHundredths(value) {
+        const parts = value.trim().match(/^(\d+)(?:[,.](\d{0,2}))?$/);
+        if (!parts) return null;
+        const scaled = Number(parts[1]) * 100 + Number((parts[2] ?? '').padEnd(2, '0'));
+        return Number.isSafeInteger(scaled) ? scaled : null;
+    }
+
+    function readAmount(input, emptyValue = 0) {
+        const value = input.value.trim() ? parseHundredths(input.value) : emptyValue;
+        input.setAttribute('aria-invalid', String(value === null));
+        return value;
+    }
+
+    function polishHolidays(year) {
+        const dates = new Set(['1-1', '5-1', '5-3', '8-15', '11-1', '11-11', '12-25', '12-26']);
+        if (year >= 2011) dates.add('1-6');
+        if (year >= 2025) dates.add('12-24');
+
+        // Algorytm Meeusa/Jonesa/Butchera wyznacza datę Wielkanocy w kalendarzu gregoriańskim.
+        const goldenNumber = year % 19;
+        const century = Math.floor(year / 100);
+        const yearInCentury = year % 100;
+        const correction = Math.floor((century + 8) / 25);
+        const epact = (19 * goldenNumber + century - Math.floor(century / 4) -
+            Math.floor((century - correction + 1) / 3) + 15) % 30;
+        const weekdayCorrection = (32 + 2 * (century % 4) + 2 * Math.floor(yearInCentury / 4) -
+            epact - yearInCentury % 4) % 7;
+        const leapCorrection = Math.floor((goldenNumber + 11 * epact + 22 * weekdayCorrection) / 451);
+        const easter = epact + weekdayCorrection - 7 * leapCorrection + 114;
+        for (const offset of [0, 1, 49, 60]) {
+            const holiday = new Date(year, Math.floor(easter / 31) - 1, easter % 31 + 1 + offset);
+            dates.add((holiday.getMonth() + 1) + '-' + holiday.getDate());
+        }
+        return dates;
+    }
+
+    function daysInMonth() {
+        const year = month.getFullYear();
+        const monthIndex = month.getMonth();
+        const count = new Date(year, monthIndex + 1, 0).getDate();
+        const holidays = polishHolidays(year);
+        return Array.from({ length: count }, (_, index) => {
+            const number = index + 1;
+            const date = new Date(year, monthIndex, number);
+            const dayOff = date.getDay() === 0 || date.getDay() === 6 || holidays.has((monthIndex + 1) + '-' + number);
+            return { number, date, dayOff };
         });
-    });
+    }
+
+    function updateDay(cell, day) {
+        const entries = getMonthEntries();
+        const { number, date, dayOff } = day;
+        const selected = Object.hasOwn(entries, number);
+        const label = dateFormat.format(date);
+        let button = cell.querySelector('button');
+
+        if (!button) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = number;
+            button.setAttribute('aria-label', dayOff ? label + ', dzień wolny' : label);
+            button.addEventListener('click', () => {
+                if (Object.hasOwn(entries, number)) delete entries[number];
+                else entries[number] = defaultHours;
+                updateDay(cell, day);
+                save();
+                calculateSalary();
+            });
+            cell.append(button);
+        }
+
+        button.setAttribute('aria-pressed', String(selected));
+        cell.classList.toggle('selected', selected);
+        const currentInput = cell.querySelector('input');
+
+        if (!selected) {
+            currentInput?.remove();
+        } else if (!currentInput) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.inputMode = 'decimal';
+            input.value = entries[number];
+            input.setAttribute('aria-label', 'Liczba godzin, ' + label);
+            input.addEventListener('input', () => {
+                entries[number] = input.value;
+                save();
+                calculateSalary();
+            });
+            cell.append(input);
+        }
+    }
+
+    function renderCalendar() {
+        byId('monthTitle').textContent = monthFormat.format(month);
+        const cells = document.createDocumentFragment();
+        const padding = (month.getDay() + 6) % 7;
+        for (let index = 0; index < padding; index++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.setAttribute('aria-hidden', 'true');
+            cells.append(emptyCell);
+        }
+        for (const day of daysInMonth()) {
+            const cell = document.createElement('div');
+            cell.className = day.dayOff ? 'day day-off' : 'day';
+            updateDay(cell, day);
+            cells.append(cell);
+        }
+        byId('calendarDays').replaceChildren(cells);
+        calculateSalary();
+    }
+
+    function moveMonth(offset) {
+        month = new Date(month.getFullYear(), month.getMonth() + offset, 1);
+        renderCalendar();
+    }
+
+    function calendarHours() {
+        let total = 0;
+        let invalid = false;
+        const inputs = byId('calendarDays').querySelectorAll('input');
+        for (const input of inputs) {
+            const hours = parseHundredths(input.value);
+            const badValue = hours === null || hours > 2400;
+            input.setAttribute('aria-invalid', String(badValue));
+            if (badValue) invalid = true;
+            else total += hours;
+        }
+        byId('calendarHours').textContent = invalid
+            ? 'Wpisz od 0 do 24 godzin z maksymalnie dwiema cyframi po przecinku.'
+            : 'Zaznaczone dni: ' + inputs.length + ' · Godziny: ' + hoursFormat.format(total / 100) + ' h';
+        return invalid ? null : total;
+    }
 
     function calculateSalary() {
-        const inputType = document.querySelector('input[name="inputType"]:checked').value;
-        let hours = 0;
-        if (inputType === 'total') {
-            hours = parseFloat(document.getElementById('hoursTotal').value) || 0;
+        const mode = byId('inputType').value;
+        byId('calendar').hidden = mode !== 'calendar';
+        byId('totalHours').hidden = mode !== 'total';
+        byId('splitHours').hidden = mode !== 'split';
+        byId('result').textContent = '';
+
+        let hours;
+        if (mode === 'calendar') {
+            hours = calendarHours();
+        } else if (mode === 'total') {
+            hours = readAmount(byId('hoursTotal'));
         } else {
-            const days12 = parseFloat(document.getElementById('days12').value) || 0;
-            const days24 = parseFloat(document.getElementById('days24').value) || 0;
-            hours = days12 * 12 + days24 * 24;
+            const days12 = readAmount(byId('days12'));
+            const days24 = readAmount(byId('days24'));
+            hours = days12 === null || days24 === null ? null : days12 * 12 + days24 * 24;
         }
-        expected = hours * 31.4;
-        document.getElementById('expectedSalary').textContent = `Oczekiwane wynagrodzenie: ${expected.toFixed(2)} PLN`;
-        document.getElementById('result').textContent = '';
+        const rate = readAmount(hourlyRate, null);
+        const product = hours * rate;
+        const valid = hours !== null && rate !== null && Number.isSafeInteger(hours) && Number.isSafeInteger(product);
+        expectedCents = valid ? Math.floor(product / 100) + Number(product % 100 >= 50) : null;
+        byId('expectedSalary').textContent = valid ? currencyFormat.format(expectedCents / 100) : '—';
+        byId('salaryInWords').textContent = valid ? amountInWords(expectedCents) : rate === null
+            ? 'Podaj stawkę godzinową z maksymalnie dwiema cyframi po przecinku.'
+            : 'Sprawdź wpisaną liczbę godzin i stawkę.';
+    }
+
+    const units = ['', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć'];
+    const teens = ['dziesięć', 'jedenaście', 'dwanaście', 'trzynaście', 'czternaście', 'piętnaście',
+        'szesnaście', 'siedemnaście', 'osiemnaście', 'dziewiętnaście'];
+    const tens = ['', '', 'dwadzieścia', 'trzydzieści', 'czterdzieści', 'pięćdziesiąt',
+        'sześćdziesiąt', 'siedemdziesiąt', 'osiemdziesiąt', 'dziewięćdziesiąt'];
+    const hundreds = ['', 'sto', 'dwieście', 'trzysta', 'czterysta', 'pięćset',
+        'sześćset', 'siedemset', 'osiemset', 'dziewięćset'];
+    const scales = [
+        null,
+        ['tysiąc', 'tysiące', 'tysięcy'],
+        ['milion', 'miliony', 'milionów'],
+        ['miliard', 'miliardy', 'miliardów'],
+        ['bilion', 'biliony', 'bilionów']
+    ];
+
+    function inflect(number, forms) {
+        const last = number % 10;
+        const lastTwo = number % 100;
+        if (number === 1) return forms[0];
+        return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? forms[1] : forms[2];
+    }
+
+    function integerInWords(number) {
+        if (number === 0) return 'zero';
+        const groups = [];
+        for (let scale = 0; number > 0; scale++, number = Math.floor(number / 1000)) {
+            const group = number % 1000;
+            if (group === 0) continue;
+            const remainder = group % 100;
+            const words = [hundreds[Math.floor(group / 100)]];
+            if (remainder >= 10 && remainder < 20) words.push(teens[remainder - 10]);
+            else words.push(tens[Math.floor(remainder / 10)], units[remainder % 10]);
+
+            if (scale === 1 && group === 1) groups.unshift('tysiąc');
+            else {
+                if (scale > 0) words.push(inflect(group, scales[scale]));
+                groups.unshift(words.filter(Boolean).join(' '));
+            }
+        }
+        return groups.join(' ');
+    }
+
+    function amountInWords(cents) {
+        const zlotys = Math.floor(cents / 100);
+        const groszy = cents % 100;
+        return integerInWords(zlotys) + ' ' + inflect(zlotys, ['złoty', 'złote', 'złotych']) +
+            ' i ' + integerInWords(groszy) + ' ' + inflect(groszy, ['grosz', 'grosze', 'groszy']);
     }
 
     function verifySalary() {
-        const transfer1 = parseFloat(document.getElementById('transfer1').value) || 0;
-        const transfer2 = parseFloat(document.getElementById('transfer2').value) || 0;
-        const sum = transfer1 + transfer2;
-        const difference = expected - sum;
-
-        const result = document.getElementById('result');
-        if (Math.abs(difference) < 0.01) {
-            result.textContent = "Wszystko się zgadza!";
-            result.className = "success";
-        } else if (difference > 0) {
-            result.textContent = `Brakuje ${difference.toFixed(2)} PLN.`;
-            result.className = "error";
-        } else {
-            result.textContent = `Nadpłacono ${Math.abs(difference).toFixed(2)} PLN.`;
-            result.className = "error";
+        calculateSalary();
+        const transfer1 = readAmount(byId('transfer1'));
+        const transfer2 = readAmount(byId('transfer2'));
+        const result = byId('result');
+        if (expectedCents === null || transfer1 === null || transfer2 === null ||
+            !Number.isSafeInteger(transfer1 + transfer2)) {
+            result.className = 'error';
+            result.textContent = 'Sprawdź stawkę, godziny i kwoty przelewów.';
+            return;
         }
+
+        const difference = expectedCents - transfer1 - transfer2;
+        const amount = currencyFormat.format(Math.abs(difference) / 100);
+        result.className = difference === 0 ? 'success' : 'error';
+        if (difference > 0) result.textContent = 'Brakuje ' + amount + '.';
+        else if (difference < 0) result.textContent = 'Nadpłacono ' + amount + '.';
+        else result.textContent = 'Wszystko się zgadza!';
+    }
+
+    byId('previousMonth').addEventListener('click', () => moveMonth(-1));
+    byId('nextMonth').addEventListener('click', () => moveMonth(1));
+    byId('selectWorkdays').addEventListener('click', () => {
+        const entries = getMonthEntries();
+        for (const day of daysInMonth()) {
+            if (!day.dayOff) entries[day.number] ??= defaultHours;
+        }
+        save();
+        renderCalendar();
+    });
+    byId('inputType').addEventListener('change', calculateSalary);
+    hourlyRate.addEventListener('input', () => {
+        save();
+        calculateSalary();
+    });
+    for (const id of ['hoursTotal', 'days12', 'days24']) {
+        byId(id).addEventListener('input', calculateSalary);
+    }
+    for (const id of ['transfer1', 'transfer2']) {
+        byId(id).addEventListener('input', () => {
+            byId('result').textContent = '';
+            byId(id).removeAttribute('aria-invalid');
+        });
+    }
+    byId('verify').addEventListener('click', verifySalary);
+    renderCalendar();
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('service-worker.js').catch(console.error);
     }
 </script>
 </body>
